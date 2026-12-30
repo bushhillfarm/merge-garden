@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#eef4e2">
+<title>Merge Garden</title>
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Merge Garden">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cg fill='%23e4648f'%3E%3Ccircle cx='16' cy='7' r='6'/%3E%3Ccircle cx='25' cy='14' r='6'/%3E%3Ccircle cx='21.500' cy='24' r='6'/%3E%3Ccircle cx='10.500' cy='24' r='6'/%3E%3Ccircle cx='7' cy='14' r='6'/%3E%3C/g%3E%3Ccircle cx='16' cy='16.500' r='5.500' fill='%23ffd35c'/%3E%3C/svg%3E">
+<script>
+// If part of the game fails to arrive (patchy signal), try again, up to three times.
+addEventListener('error', function (e) {
+  if (!e.target || !/^(SCRIPT|LINK)$/.test(e.target.tagName)) return;
+  try {
+    var n = +(sessionStorage.getItem('retry') || 0);
+    if (n < 3) { sessionStorage.setItem('retry', n + 1); setTimeout(function () { location.reload(); }, 400 * (n + 1)); }
+  } catch (err) { /* no storage: leave the page as it is */ }
+}, true);
+</script>
+<link rel="stylesheet" href="style.css?v=20261230164601">
+</head>
+<body>
+<script>
+// Evening garden from the very first moment, so there is no bright flash at bedtime.
+try { var q = JSON.parse(localStorage.getItem('merge-garden-prefs')); document.body.className = (q.night ? 'night' : '') + (q.corner ? ' seaside' : ''); } catch (e) { /* daytime */ }
+</script>
+<main id="game">
+  <section id="left">
+    <header>
+      <h1>Merge Garden</h1>
+      <div id="sun" aria-live="polite"><span id="sunPic"></span><b id="sunCount">0</b><span class="sr"> sunshine</span></div>
+      <nav>
+        <button id="bookBtn" type="button">Book</button>
+        <button id="setBtn" type="button">Settings</button>
+      </nav>
+    </header>
+    <div id="sceneBox"><button id="scene" type="button" aria-label="Your garden. Tap to see it larger."></button></div>
+    <section id="job" aria-label="Next job in the garden">
+      <div id="jobText"><strong id="jobName"></strong><div id="bar"><i></i></div></div>
+      <button id="jobBtn" type="button"></button>
+    </section>
+  </section>
+  <section id="right">
+    <div id="orders" aria-label="Visitors"></div>
+    <div id="board" aria-label="Merging board"></div>
+    <div id="info"><span id="infoPic"></span><p id="infoText" aria-live="polite"></p><button id="infoBtn" type="button" hidden></button></div>
+  </section>
+</main>
+
+<div id="turn"><p>Turn your phone upright to see the garden.</p></div>
+
+<dialog id="talk"><div class="who"></div><div class="words"><h2></h2><p></p></div><div class="gift"></div><button type="button" class="main" data-close>Lovely</button></dialog>
+<dialog id="book"><h2>Garden book</h2><p class="soft">Two the same make the next one along.</p><div id="chains"></div><button type="button" class="main" data-close>Back to the game</button></dialog>
+<dialog id="settings"><h2>Settings</h2>
+  <label><input type="checkbox" id="soundBox"> <span><b>Sounds</b><br>Soft chimes when things merge</span></label>
+  <label><input type="checkbox" id="nightBox"> <span><b>Evening garden</b><br>Dimmer and warmer, for bedtime</span></label>
+  <button type="button" id="visitBtn" hidden></button>
+  <button type="button" id="againBtn"></button>
+  <button type="button" class="main" data-close>Back to the game</button></dialog>
+
+<script src="js/engine.js?v=20261230164601"></script>
+<script src="js/art.js?v=20261230164601"></script>
+<script src="js/scene.js?v=20261230164601"></script>
+<script src="js/seaside-art.js?v=20261230164601"></script>
+<script src="js/seaside-scene.js?v=20261230164601"></script>
+<script src="js/sound.js?v=20261230164601"></script>
+<script src="js/game.js?v=20261230164601"></script>
+</body>
+</html>
