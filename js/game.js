@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   const G = window.Garden, Art = window.Art, $ = id => document.getElementById(id);
-  const SAVES = ['merge-garden-1', 'merge-garden-2'], PREFS = 'merge-garden-prefs';
+  const SAVES = ['merge-garden-1', 'merge-garden-2', 'merge-garden-3'], PREFS = 'merge-garden-prefs';
   const read = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
   const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* private window: play on */ } };
 
@@ -10,20 +10,33 @@
   const fresh = k => G.create((Date.now() ^ (Math.random() * 1e9)) >>> 0, k);
   // Each corner is saved on its own, so nothing that happens in one can disturb the other.
   const load = k => { const saved = read(SAVES[k]); return G.valid(saved) && (saved.corner || 0) === k ? saved : fresh(k); };
-  const gardenDone = () => (corner === 0 ? s : load(0)).done === G.CORNERS[0].tasks.length;
+  const progress = k => k === corner ? s : load(k);
+  // Each corner opens when the one before it is finished.
+  const isOpen = k => !k || progress(k - 1).done === G.CORNERS[k - 1].tasks.length;
   let corner = G.CORNERS[prefs.corner] ? prefs.corner : 0, s = load(corner);
-  if (corner && !gardenDone()) { corner = 0; s = load(0); }
+  if (!isOpen(corner)) { corner = 0; s = load(0); }
   let selected = -1, undo = null, drag = null, idle = 0, admired = false, lastOrders = [];
   const cells = [];
 
-  const WORDS = [{ place: 'garden', hidden: 'Overgrown' }, { place: 'seaside', hidden: 'Under the sand' }];
-  const NOTES = ['Wish you were here.', 'The tide always turns.', 'Take the long way home.', 'Finders keepers!', 'Paddle first, tidy later.', 'Save me an ice cream.',
+  const WORDS = [
+    { place: 'garden', hidden: 'Overgrown', start: 'Tap the seed bag to get some seeds.', friends: 'Clover, Barley',
+      hello: ['Hello! I am Clover.', 'This garden has been asleep for years. Shall we wake it up, one little corner at a time?'] },
+    { place: 'seaside', hidden: 'Under the sand', start: 'Tap the bucket and spade to go beachcombing.', friends: 'Clover, Barley',
+      hello: ['The sea!', 'I knew I could smell it. Nobody has looked after this beach for years. Shall we?'],
+      gift: 'Message in a bottle', open: 'A message in a bottle! Tap it to open it.', arrives: 'Something has washed up: a message in a bottle! Tap it.' },
+    { place: 'woodland', hidden: 'Under the leaves', start: 'Tap the mossy log to see what is growing.', friends: 'Clover, Russet',
+      hello: ['Into the woods!', 'It is very quiet in here, and very tangled. But look at the light. Shall we see what is under all these leaves?'],
+      gift: 'Jar of fireflies', open: 'A jar of fireflies! Tap it to let them go.', arrives: 'Something is twinkling: a jar of fireflies! Tap it.' }];
+  const giftPicture = () => corner === 2 ? Art.jar : Art.bottle;
+  const SEA_NOTES = ['Wish you were here.', 'The tide always turns.', 'Take the long way home.', 'Finders keepers!', 'Paddle first, tidy later.', 'Save me an ice cream.',
     'Look up. Nice clouds.', 'With love from the waves.', 'Dance like a crab.', 'You are doing nicely.', 'Shells are sea postcards.', 'Rest is allowed.',
     'I saw a whale. Probably.', 'Best served with chips.', 'Listen for the bell buoy.', 'Hello from over there!'];
+  const WOOD_NOTES = ['Off they go, like tiny stars.', 'One of them winked at you.', 'They know the way home.', 'Follow the little lights.', 'They wrote your name, nearly.', 'Shh. They are dancing.',
+    'The dark is only a blanket.', 'One stayed to say thank you.', 'They will light the path for you.', 'A very small firework display.', 'Slow is a good speed.', 'They like it here.'];
 
   /* ---------- drawing ---------- */
-  const name = c => c.bottle ? 'Message in a bottle' : c.gen ? G.CHAINS[c.gen].source : G.CHAINS[c.c].items[c.l - 1];
-  const picture = c => c.bottle ? Art.bottle : c.gen ? Art.source(c.gen) : Art.item(c.c, c.l);
+  const name = c => c.bottle ? WORDS[corner].gift : c.gen ? G.CHAINS[c.gen].source : G.CHAINS[c.c].items[c.l - 1];
+  const picture = c => c.bottle ? giftPicture() : c.gen ? Art.source(c.gen) : Art.item(c.c, c.l);
 
   function drawBoard(fx) {
     const wanted = new Set();
@@ -69,9 +82,9 @@
     $('pips').innerHTML = G.tasks(s).map((x, k) => `<i class="${k < s.done ? 'on' : ''}"></i>`).join('');
     $('levelCount').textContent = `${s.done} of ${all} jobs`;
     if (!t) {
-      $('jobName').textContent = corner ? 'The seaside is finished!' : 'The garden is finished!';
+      $('jobName').textContent = `The ${WORDS[corner].place} is finished!`;
       $('bar').hidden = true; $('jobBtn').disabled = false;
-      $('jobBtn').textContent = corner ? 'Visit the garden' : 'To the seaside';
+      $('jobBtn').textContent = nextCorner() ? `To the ${WORDS[nextCorner()].place}` : 'Visit the garden';
       return;
     }
     $('bar').hidden = false;
@@ -96,7 +109,7 @@
     if (c.s) {
       return tell(`${name(c)}, tangled up. Drag a matching one here to free it.`, picture(c));
     }
-    if (c.bottle) return tell('A message in a bottle! Tap it to open it.', picture(c));
+    if (c.bottle) return tell(WORDS[corner].open, picture(c));
     if (c.gen) return tell(`${name(c)}. Tap it as often as you like.`, picture(c));
     const next = G.CHAINS[c.c].items[c.l];
     const sun = Math.floor(G.worth(c.l) / 4);
@@ -106,9 +119,9 @@
 
   function guide() {
     const first = G.cornerOf(s).chains[0];
-    if (!s.taps) return tell(corner ? 'Tap the bucket and spade to go beachcombing.' : 'Tap the seed bag to get some seeds.', Art.source(first));
+    if (!s.taps) return tell(WORDS[corner].start, Art.source(first));
     if (!s.merges) return tell('Drag one onto another that matches.', Art.item(first, 1));
-    if (!s.served) return tell('Clover, Barley and friends ask for things. Merge to make them.', Art.person('clover'));
+    if (!s.served) return tell(WORDS[corner].friends + ' and friends ask for things. Merge to make them.', Art.person('clover'));
     if (!s.done) return tell('Visitors bring sunshine. Use it for the jobs.', Art.sun);
     tell('Take your time. Nothing here is in a hurry.');
   }
@@ -122,11 +135,11 @@
     lastOrders = s.orders.map(o => o.id);
     applyPrefs(); draw(); Scene.show(s.done, G.tasks(s)); Scene.settle(); guide();
     if (s.taps || s.done) return;
-    if (corner) talk('clover', 'The sea!', 'I knew I could smell it. Nobody has looked after this beach for years. Shall we?');
-    else talk('clover', 'Hello! I am Clover.', 'This garden has been asleep for years. Shall we wake it up, one little corner at a time?');
+    talk('clover', ...WORDS[corner].hello);
   }
+  const nextCorner = () => (corner + 1) % G.CORNERS.length;
   function goTo(k) {
-    if (k && !gardenDone()) return;
+    if (!isOpen(k)) return;
     write(SAVES[corner], s);
     corner = prefs.corner = k; s = load(k);
     selected = -1; undo = null;
@@ -174,7 +187,7 @@
     });
     describe(b);
     if (r.type === 'merge' && r.isNew && r.l > 2) $('infoText').textContent = `New in your garden book: ${name(s.cells[b])}!`;
-    if (r.bottle >= 0) tell('Something has washed up: a message in a bottle! Tap it.', Art.bottle);
+    if (r.bottle >= 0) tell(WORDS[corner].arrives, giftPicture());
     else if (s.merges < 2 || (!s.served && r.type === 'merge')) guide();
     return true;
   }
@@ -195,7 +208,8 @@
     selected = -1; undo = null;
     draw(() => animate(i, 'pop'));
     sparks(middle(i), 10); Sound.play('serve');
-    tell(`\u201c${NOTES[r.note % NOTES.length]}\u201d Inside: ${name(s.cells[i]).toLowerCase()}.`, picture(s.cells[i]));
+    const notes = corner === 2 ? WOOD_NOTES : SEA_NOTES, note = notes[r.note % notes.length];
+    tell(`${corner === 2 ? note : `\u201c${note}\u201d`} ${corner === 2 ? 'Left behind' : 'Inside'}: ${name(s.cells[i]).toLowerCase()}.`, picture(s.cells[i]));
   }
 
   function compost(i) {
@@ -243,7 +257,7 @@
   }
 
   function doJob() {
-    if (!G.tasks(s)[s.done]) return goTo(corner ? 0 : 1);
+    if (!G.tasks(s)[s.done]) return goTo(nextCorner());
     const r = G.restore(s);
     if (r.type !== 'restore') return;
     selected = -1; undo = null;
@@ -340,7 +354,8 @@
   }
   function applyPrefs() {
     document.body.classList.toggle('night', prefs.night);
-    document.body.classList.toggle('seaside', !!corner);
+    document.body.classList.toggle('seaside', corner === 1);
+    document.body.classList.toggle('woodland', corner === 2);
     document.querySelector('meta[name=theme-color]').content = prefs.night ? '#232b25' : '#e6efd8';
     Sound.set(prefs.sound);
     $('soundBox').checked = prefs.sound; $('nightBox').checked = prefs.night;
@@ -348,7 +363,15 @@
   }
   const resetAgain = () => { $('againBtn').textContent = `Start the ${WORDS[corner].place} again`; $('againBtn').dataset.sure = ''; };
   $('bookBtn').onclick = openBook;
-  $('setBtn').onclick = () => { resetAgain(); $('visitBtn').hidden = !gardenDone(); const other = load(corner ? 0 : 1); $('visitBtn').textContent = `${corner ? 'Visit the garden' : 'Visit the seaside'} (${other.done} of ${G.tasks(other).length} jobs done)`; $('settings').showModal(); };
+  function drawVisits() { // a way to each of the other corners that is open
+    $('visits').replaceChildren(...G.CORNERS.map((c, k) => k).filter(k => k !== corner && isOpen(k)).map(k => {
+      const b = document.createElement('button'), there = load(k);
+      b.type = 'button'; b.textContent = `Visit the ${WORDS[k].place} (${there.done} of ${G.tasks(there).length} jobs done)`;
+      b.onclick = () => { $('settings').close(); goTo(k); };
+      return b;
+    }));
+  }
+  $('setBtn').onclick = () => { resetAgain(); drawVisits(); $('settings').showModal(); };
   $('soundBox').onchange = e => { prefs.sound = e.target.checked; applyPrefs(); Sound.play('serve'); };
   $('nightBox').onchange = e => { prefs.night = e.target.checked; applyPrefs(); };
   $('againBtn').onclick = e => {
@@ -357,7 +380,6 @@
     selected = -1; undo = null; $('settings').close();
     draw(); Scene.show(0, G.tasks(s)); guide();
   };
-  $('visitBtn').onclick = () => { $('settings').close(); goTo(corner ? 0 : 1); };
   $('jobBtn').onclick = doJob;
   $('scene').onclick = () => $('scene').classList.toggle('big');
   $('talk').addEventListener('close', () => { if (admired) $('scene').classList.remove('big'); });

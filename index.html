@@ -22,12 +22,12 @@ addEventListener('error', function (e) {
   } catch (err) { /* no storage: leave the page as it is */ }
 }, true);
 </script>
-<link rel="stylesheet" href="style.css?v=20261231114731">
+<link rel="stylesheet" href="style.css?v=20261231123456">
 </head>
 <body>
 <script>
 // Evening garden from the very first moment, so there is no bright flash at bedtime.
-try { var q = JSON.parse(localStorage.getItem('merge-garden-prefs')); document.body.className = (q.night ? 'night' : '') + (q.corner ? ' seaside' : ''); } catch (e) { /* daytime */ }
+try { var q = JSON.parse(localStorage.getItem('merge-garden-prefs')); document.body.className = (q.night ? 'night' : '') + ['', ' seaside', ' woodland'][q.corner || 0]; } catch (e) { /* daytime */ }
 </script>
 <main id="game">
   <section id="left">
@@ -60,16 +60,18 @@ try { var q = JSON.parse(localStorage.getItem('merge-garden-prefs')); document.b
 <dialog id="settings"><h2>Settings</h2>
   <label><input type="checkbox" id="soundBox"> <span><b>Sounds</b><br>Soft chimes when things merge</span></label>
   <label><input type="checkbox" id="nightBox"> <span><b>Evening garden</b><br>Dimmer and warmer, for bedtime</span></label>
-  <button type="button" id="visitBtn" hidden></button>
+  <div id="visits"></div>
   <button type="button" id="againBtn"></button>
   <button type="button" class="main" data-close>Back to the game</button></dialog>
 
-<script src="js/engine.js?v=20261231114731"></script>
-<script src="js/art.js?v=20261231114731"></script>
-<script src="js/scene.js?v=20261231114731"></script>
-<script src="js/seaside-art.js?v=20261231114731"></script>
-<script src="js/seaside-scene.js?v=20261231114731"></script>
-<script src="js/sound.js?v=20261231114731"></script>
-<script src="js/game.js?v=20261231114731"></script>
+<script src="js/engine.js?v=20261231123456"></script>
+<script src="js/art.js?v=20261231123456"></script>
+<script src="js/scene.js?v=20261231123456"></script>
+<script src="js/seaside-art.js?v=20261231123456"></script>
+<script src="js/seaside-scene.js?v=20261231123456"></script>
+<script src="js/woodland-art.js?v=20261231123456"></script>
+<script src="js/woodland-scene.js?v=20261231123456"></script>
+<script src="js/sound.js?v=20261231123456"></script>
+<script src="js/game.js?v=20261231123456"></script>
 </body>
 </html>

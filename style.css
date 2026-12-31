@@ -129,6 +129,7 @@ dialog .main{width:100%;margin-top:16px}
 #settings input{width:22px;height:22px;accent-color:var(--leaf);flex:none}
 #againBtn{padding:10px 0;color:#97362d;text-decoration:underline}
 
+@media (max-width:500px){#left,#right{max-width:calc(100vw - 16px)}}
 @media (max-height:720px) and (orientation:portrait){
   #left,#right{max-width:calc(100vw - 16px)}
   #game,#left,#right{gap:5px}
@@ -157,6 +158,16 @@ dialog .main{width:100%;margin-top:16px}
 .seaside .cell.tangled::after{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 50 50' fill='none' stroke='%23467f86' stroke-width='1.6' opacity='.62'%3E%3Cpath d='M0 0L50 50M25 0L50 25M0 25L25 50M50 0L0 50M25 0L0 25M50 25L25 50'/%3E%3Cg fill='%23467f86' stroke='none'%3E%3Ccircle cx='25' cy='0' r='2.6'/%3E%3Ccircle cx='0' cy='25' r='2.6'/%3E%3Ccircle cx='50' cy='25' r='2.6'/%3E%3Ccircle cx='25' cy='50' r='2.6'/%3E%3C/g%3E%3C/svg%3E")}
 .seaside .cell.hidden,.seaside .cell.hidden.odd{background:#dfc48c url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 50 50' fill='none' stroke='%23c9a868' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M4 14q10-8 21 0t21 0M4 28q10-8 21 0t21 0M4 42q10-8 21 0t21 0'/%3E%3Cg fill='%23f0dcae' stroke='none'%3E%3Ccircle cx='12' cy='20' r='1.5'/%3E%3Ccircle cx='36' cy='6' r='1.5'/%3E%3Ccircle cx='30' cy='35' r='1.5'/%3E%3C/g%3E%3C/svg%3E") center/100%}
 .seaside .cell.hidden.odd{background-color:#d8bc82}
+.woodland{--page:#e7e4f1;--card:#fffdf8;--line:#d2cce4;--leaf:#6a5a9e;--leafdark:#554785;--cellA:#f4efdf;--cellB:#ebe4cf}
+.woodland #board{background:#7d6248}
+.woodland .cell.gen{background:#ddd5f0}.woodland .cell.wanted::before{background:#cbbfec}
+.woodland .order.ready{background:#ddd5f0}
+.woodland .cell.tangled{background:#a8b48c}
+.woodland .cell.hidden,.woodland .cell.hidden.odd{background:#9c7142 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 50 50'%3E%3Cg fill='%23c08a4a'%3E%3Cpath d='M3 24C5 9 18 4 27 7c-2 12-12 19-24 17z'/%3E%3Cpath d='M26 47c-3-13 6-22 18-22 1 12-6 22-18 22z'/%3E%3C/g%3E%3Cg fill='%23d6a55a'%3E%3Cpath d='M29 20C30 8 39 3 48 4c0 10-8 17-19 16z'/%3E%3C/g%3E%3Cg fill='%237c5a34'%3E%3Cpath d='M3 46c0-10 8-16 17-14 0 9-8 15-17 14z'/%3E%3C/g%3E%3C/svg%3E") center/100%}
+.woodland .cell.hidden.odd{background-color:#8f673b}
+.woodland .cell.bottle{background:#fbe9b4}
+.flame{animation:flicker 1.6s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 100%}
+@keyframes flicker{40%{transform:scale(.95,1.05)}to{transform:scale(1.04,.94)}}
 .sail{animation:cloud 90s ease-in-out infinite alternate}.s1,.s3{animation-direction:alternate-reverse}
 .steam{animation:drift 9s ease-in-out infinite}
 .night{--ink:#f2e9d2;--soft:#c9c0a4;--page:#232b25;--card:#343d33;--line:#4a5545;--leaf:#4f8053;--leafdark:#5d9161;--cellA:#5d5a47;--cellB:#555241;--sun:#f5cd6e}
@@ -173,5 +184,11 @@ dialog .main{width:100%;margin-top:16px}
 .night.seaside .cell.gen,.night.seaside .cell.bottle{background:#3f5f68}.night.seaside .cell.wanted::before{background:#557f86}
 .night.seaside .cell.tangled{background:#4f4a3a}.night.seaside .cell.hidden,.night.seaside .cell.hidden.odd{background-color:#6b6350}
 .night.seaside .order.ready{background:#37545d}
-#visitBtn{display:block;padding:10px 0;text-decoration:underline}
+.night.woodland{--page:#25232f;--card:#373446;--leaf:#6f60a4;--leafdark:#8172b8;--cellA:#5f594a;--cellB:#565042}
+.night.woodland #board{background:#43352a}
+.night.woodland .cell.gen{background:#554c74}.night.woodland .cell.wanted::before{background:#75699c}
+.night.woodland .cell.tangled{background:#4e553f}.night.woodland .cell.hidden,.night.woodland .cell.hidden.odd{background-color:#5a4730;background-blend-mode:multiply}
+.night.woodland .cell.bottle{background:#6d6040}
+.night.woodland .order.ready{background:#4d4568}
+#visits button{display:block;padding:10px 0;text-decoration:underline}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}

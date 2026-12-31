@@ -22,7 +22,16 @@
     sea: { name: 'Sea life', source: 'Rock pool', from: 5,
       items: ['Seaweed', 'Shrimp', 'Crab', 'Little fish', 'Puffin', 'Octopus', 'Seal'] },
     sail: { name: 'Harbour', source: 'Lobster pot', from: 8,
-      items: ['Cork float', 'Flag', 'Lifebuoy', 'Anchor', "Ship's wheel", 'Rowing boat', 'Sailing boat'] }
+      items: ['Cork float', 'Flag', 'Lifebuoy', 'Anchor', "Ship's wheel", 'Rowing boat', 'Sailing boat'] },
+
+    toad: { name: 'Toadstools', source: 'Mossy log', from: 0,
+      items: ['Moss', 'Button mushroom', 'Chanterelle', 'Red toadstool', 'Blue toadstool', 'Toadstool trio', 'Toadstool lamp', 'Toadstool cottage'] },
+    nut: { name: 'Forest finds', source: 'Hollow stump', from: 2,
+      items: ['Acorn', 'Conker', 'Pine cone', 'Hazelnuts', 'Jay feather', 'Foraging basket', 'Woodland wreath'] },
+    forest: { name: 'Woodland animals', source: 'Bramble bush', from: 5,
+      items: ['Caterpillar', 'Moth', 'Frog', 'Dormouse', 'Bat', 'Woodpecker', 'Fawn'] },
+    camp: { name: 'Campfire treats', source: 'Picnic hamper', from: 8,
+      items: ['Marshmallows', 'Toasted marshmallow', 'Toffee apple', 'Hot chocolate', 'Jacket potato', 'Blackberry pie', 'Bubbling stew'] }
   };
 
   // The jobs in each corner, in order. Each one changes the picture.
@@ -52,12 +61,28 @@
     { id: 'castle', name: 'Build a sandcastle', cost: 300, who: 'pip', say: 'It has a mouse-sized door. That was not an accident.' },
     { id: 'dunes', name: 'Plant the dunes', cost: 380, who: 'clover', say: 'Sea pinks and poppies. The bees have followed us all the way here.' },
     { id: 'sails', name: 'Welcome the sailing boats', cost: 470, who: 'ottilie', say: 'Here they come, round the point! They can see we are open again.' },
-    { id: 'light', name: 'Light the lighthouse', cost: 580, who: 'bosun', say: 'There. Now anyone who is lost can find their way to us. Well done, my friend.' }
+    { id: 'light', name: 'Light the lighthouse', cost: 580, who: 'bosun', say: 'There. Now anyone who is lost can find us. But look where the beam falls: is that a path into the woods?' }
+  ];
+
+  const WOODLAND_JOBS = [
+    { id: 'branches', name: 'Clear the fallen branches', cost: 9, who: 'tansy', say: 'Oh, hello! I am Tansy. I knew there was a glade in here. I left some acorns in it.' },
+    { id: 'stream', name: 'Clear the stream', cost: 20, who: 'russet', say: 'Listen, it is chattering again. And there was a hollow stump on the bank, full of treasures.' },
+    { id: 'stones', name: 'Lay the stepping stones', cost: 43, who: 'clover', say: 'Hop, hop, hop, hop! I may need to go back and check them all again.' },
+    { id: 'bluebells', name: 'Plant the bluebells', cost: 74, who: 'juniper', say: 'A whole sea of blue, and not a drop of water in it. Splendid.' },
+    { id: 'ring', name: 'Wake the toadstool ring', cost: 108, who: 'burdock', say: 'Burdock is the name. I was asleep in the middle. Lovely spot. There is a bramble bush, if you are peckish.' },
+    { id: 'swing', name: 'Hang the rope swing', cost: 154, who: 'tansy', say: 'Higher! Higher! No, that is quite high enough, thank you.' },
+    { id: 'doors', name: 'Paint the little doors', cost: 205, who: 'clover', say: 'Somebody very small has already put out a doormat.' },
+    { id: 'campfire', name: 'Build the campfire', cost: 262, who: 'russet', say: 'Warm paws at last. I brought a picnic hamper, and I have only opened it twice.' },
+    { id: 'tent', name: 'Put up the tent', cost: 342, who: 'burdock', say: 'I was very careful with my prickles. There is only one hole, and it is good for looking at stars.' },
+    { id: 'treehouse', name: 'Mend the treehouse', cost: 433, who: 'juniper', say: 'A proper roof, a round window and a view of everything. I may move in.' },
+    { id: 'deer', name: 'Welcome the deer', cost: 536, who: 'tansy', say: 'Shh. Stand very still. They have come to see what you made.' },
+    { id: 'lights', name: 'Light the lanterns', cost: 660, who: 'clover', say: 'A garden, a seaside and now a wood full of stars. I am so glad you came to wake them up.' }
   ];
 
   const PEOPLE = {
     clover: { name: 'Clover' }, barley: { name: 'Barley' }, russet: { name: 'Russet' },
-    pip: { name: 'Pip' }, juniper: { name: 'Juniper' }, ottilie: { name: 'Ottilie' }, bosun: { name: 'Bosun' }
+    pip: { name: 'Pip' }, juniper: { name: 'Juniper' }, ottilie: { name: 'Ottilie' }, bosun: { name: 'Bosun' },
+    tansy: { name: 'Tansy' }, burdock: { name: 'Burdock' }
   };
 
   // Starting boards. .. = empty, ** = the first source, lower case = tangled and visible, upper case = hidden.
@@ -82,7 +107,17 @@
         's2 .. .. .. .. .. s2',
         's1 .. .. ** .. .. s1',
         'S3 s2 .. .. .. s2 S3',
-        'T4 T2 s2 s1 s2 T2 T4'] }
+        'T4 T2 s2 s1 s2 T2 T4'] },
+    { id: 'woodland', name: 'Woodland', chains: ['toad', 'nut', 'forest', 'camp'], tasks: WOODLAND_JOBS, bottles: true,
+      people: ['clover', 'russet', 'juniper', 'tansy', 'burdock'], letters: { m: 'toad', n: 'nut' }, start: [
+        'N5 M5 N4 M4 N4 M5 N5',
+        'M4 N3 M3 m2 M3 N3 M4',
+        'N3 M3 m2 m1 m2 M3 N3',
+        'M3 m2 .. .. .. m2 M3',
+        'm2 m1 .. ** .. m1 m2',
+        'M3 m2 .. .. .. m2 M3',
+        'N4 M3 m2 m1 m2 M3 N4',
+        'N5 M4 N3 N2 N3 M4 N5'] }
   ];
   const cornerOf = s => CORNERS[s.corner || 0]; // gardens saved before the seaside existed have no `corner`
   const tasks = s => cornerOf(s).tasks;
@@ -150,7 +185,7 @@
     return { type: 'none', tangled: true };
   }
 
-  // By the sea, a bottle washes up now and then, one at a time and only where there is plenty of room.
+  // In some corners a little gift (a bottle by the sea, a jar of fireflies in the wood) turns up now and then, one at a time and only where there is plenty of room.
   function washUp(s) {
     if (!cornerOf(s).bottles) return -1;
     s.tide = (s.tide || 0) + 1;
