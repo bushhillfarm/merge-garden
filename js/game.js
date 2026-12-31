@@ -53,16 +53,21 @@
       b.className = 'order' + (ready ? ' ready' : '') + (lastOrders[k] !== o.id ? ' new' : '');
       lastOrders[k] = o.id;
       const list = o.wants.map(w => G.CHAINS[w.c].items[w.l - 1]);
-      b.setAttribute('aria-label', `${G.PEOPLE[o.who].name} would like: ${list.join(' and ')}.${ready ? ' Ready to give.' : ''}`);
+      b.setAttribute('aria-label', `${G.PEOPLE[o.who].name} would like: ${list.join(' and ')}. Worth ${G.reward(o)} sunshine.${ready ? ' Ready to give.' : ''}`);
       b.innerHTML = `<span class="face">${Art.person(o.who)}</span><span class="wants${o.wants.length > 1 ? ' two' : ''}">` +
         o.wants.map((w, i) => `<span class="${have[i] !== null ? 'have' : ''}">${Art.item(w.c, w.l)}</span>`).join('') +
-        `</span><span class="say">${ready ? 'Give' : G.PEOPLE[o.who].name}</span>`;
+        `</span><span class="say">${ready ? 'Give' : G.PEOPLE[o.who].name}<span class="pay"><i>${Art.sun}</i>${G.reward(o)}</span></span>`;
     });
   }
 
   function drawJob() {
     const t = G.tasks(s)[s.done];
     $('sunCount').textContent = s.sun;
+    // How far through this corner: one little mark for each job.
+    const all = G.tasks(s).length;
+    $('levelName').textContent = G.cornerOf(s).name;
+    $('pips').innerHTML = G.tasks(s).map((x, k) => `<i class="${k < s.done ? 'on' : ''}"></i>`).join('');
+    $('levelCount').textContent = `${s.done} of ${all} jobs`;
     if (!t) {
       $('jobName').textContent = corner ? 'The seaside is finished!' : 'The garden is finished!';
       $('bar').hidden = true; $('jobBtn').disabled = false;
@@ -343,7 +348,7 @@
   }
   const resetAgain = () => { $('againBtn').textContent = `Start the ${WORDS[corner].place} again`; $('againBtn').dataset.sure = ''; };
   $('bookBtn').onclick = openBook;
-  $('setBtn').onclick = () => { resetAgain(); $('visitBtn').hidden = !gardenDone(); $('visitBtn').textContent = corner ? 'Visit the garden' : 'Visit the seaside'; $('settings').showModal(); };
+  $('setBtn').onclick = () => { resetAgain(); $('visitBtn').hidden = !gardenDone(); const other = load(corner ? 0 : 1); $('visitBtn').textContent = `${corner ? 'Visit the garden' : 'Visit the seaside'} (${other.done} of ${G.tasks(other).length} jobs done)`; $('settings').showModal(); };
   $('soundBox').onchange = e => { prefs.sound = e.target.checked; applyPrefs(); Sound.play('serve'); };
   $('nightBox').onchange = e => { prefs.night = e.target.checked; applyPrefs(); };
   $('againBtn').onclick = e => {
@@ -365,7 +370,7 @@
     const pad = getComputedStyle($('game')), edges = parseFloat(pad.paddingTop) + parseFloat(pad.paddingBottom);
     const w = innerWidth, wide = w >= 820 && w >= innerHeight, h = innerHeight - edges + (wide ? 36 : 16);
     const size = wide ? Math.min((h - 36 - 84 - 46 - 16 - 10) / 8, (w * .5 - 40) / 7, 92)
-      : Math.min((w - 26) / 7, (h - (innerHeight <= 600 ? 254 : innerHeight <= 720 ? 326 : 366)) / 8, 84); // matches the short-screen rules in style.css
+      : Math.min((w - 26) / 7, (h - (innerHeight <= 600 ? 275 : innerHeight <= 720 ? 347 : 400)) / 8, 84); // matches the short-screen rules in style.css
     document.documentElement.style.setProperty('--cell', Math.max(34, Math.floor(size)) + 'px');
   }
   addEventListener('resize', fit);

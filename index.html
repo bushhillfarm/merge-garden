@@ -22,7 +22,7 @@ addEventListener('error', function (e) {
   } catch (err) { /* no storage: leave the page as it is */ }
 }, true);
 </script>
-<link rel="stylesheet" href="style.css?v=20261230164601">
+<link rel="stylesheet" href="style.css?v=20261231114731">
 </head>
 <body>
 <script>
@@ -41,6 +41,7 @@ try { var q = JSON.parse(localStorage.getItem('merge-garden-prefs')); document.b
     </header>
     <div id="sceneBox"><button id="scene" type="button" aria-label="Your garden. Tap to see it larger."></button></div>
     <section id="job" aria-label="Next job in the garden">
+      <div id="level"><b id="levelName"></b><span id="pips" aria-hidden="true"></span><span id="levelCount"></span></div>
       <div id="jobText"><strong id="jobName"></strong><div id="bar"><i></i></div></div>
       <button id="jobBtn" type="button"></button>
     </section>
@@ -63,12 +64,12 @@ try { var q = JSON.parse(localStorage.getItem('merge-garden-prefs')); document.b
   <button type="button" id="againBtn"></button>
   <button type="button" class="main" data-close>Back to the game</button></dialog>
 
-<script src="js/engine.js?v=20261230164601"></script>
-<script src="js/art.js?v=20261230164601"></script>
-<script src="js/scene.js?v=20261230164601"></script>
-<script src="js/seaside-art.js?v=20261230164601"></script>
-<script src="js/seaside-scene.js?v=20261230164601"></script>
-<script src="js/sound.js?v=20261230164601"></script>
-<script src="js/game.js?v=20261230164601"></script>
+<script src="js/engine.js?v=20261231114731"></script>
+<script src="js/art.js?v=20261231114731"></script>
+<script src="js/scene.js?v=20261231114731"></script>
+<script src="js/seaside-art.js?v=20261231114731"></script>
+<script src="js/seaside-scene.js?v=20261231114731"></script>
+<script src="js/sound.js?v=20261231114731"></script>
+<script src="js/game.js?v=20261231114731"></script>
 </body>
 </html>

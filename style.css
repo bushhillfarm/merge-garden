@@ -22,7 +22,11 @@ nav button{background:var(--card);border-radius:10px;padding:7px 11px;font-size:
 #sceneBox{flex:1 1 0;min-height:70px}
 #scene{display:block;width:100%;height:100%;padding:0;border-radius:16px;overflow:hidden;background:#a9d8ee}
 #scene.big{position:fixed;z-index:15;left:50%;top:10dvh;width:min(100vw,125dvh);height:auto;aspect-ratio:800/480;transform:translateX(-50%);border-radius:0;box-shadow:0 0 0 200vmax #24351fb3}
-#job{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:14px;padding:8px 8px 8px 14px}
+#job{display:flex;flex-wrap:wrap;align-items:center;gap:5px 12px;background:var(--card);border-radius:14px;padding:8px 8px 8px 14px}
+#level{flex:0 0 100%;display:flex;align-items:center;gap:9px;padding-right:6px;font-size:13px;line-height:16px;color:var(--soft);white-space:nowrap}
+#pips{flex:1;display:flex;gap:3px}
+#pips i{flex:1;height:7px;border-radius:4px;background:#e8e3c8}
+#pips .on{background:var(--leaf)}
 #jobText{flex:1;min-width:0}
 #jobName{display:block;font-size:16px}
 #bar{height:8px;border-radius:4px;background:#e8e3c8;margin-top:5px;overflow:hidden}
@@ -39,8 +43,11 @@ nav button{background:var(--card);border-radius:10px;padding:7px 11px;font-size:
 .order .wants.two span{width:31px;height:28px}
 .order .wants .have::after{content:"";position:absolute;right:-5px;bottom:-1px;width:15px;height:15px;border-radius:50%;background:var(--leaf) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M2.5 5.200l1.8 1.8 3.2-3.8' fill='none' stroke='white' stroke-width='1.5'/%3E%3C/svg%3E")}
 .order .say{grid-column:1/3;font-size:13px;text-align:center;height:20px;line-height:20px;color:var(--soft);white-space:nowrap;overflow:hidden}
+.order .pay{display:inline-flex;align-items:center;gap:2px;margin-left:6px;font-weight:700;color:var(--sun);vertical-align:top}
+.order .pay i{width:15px;height:15px}
 .order.ready{background:#dcefc4}
 .order.ready .say{background:var(--leaf);color:#fff;border-radius:8px;font-weight:700}
+.order.ready .pay{color:#fff}
 .order.new{animation:arrive .45s ease-out}
 
 #board{display:grid;grid-template-columns:repeat(7,1fr);width:calc(var(--cell)*7 + 10px);height:calc(var(--cell)*8 + 10px);padding:5px;background:#b98d5c;border-radius:16px;touch-action:none;margin:0 auto}
@@ -125,7 +132,7 @@ dialog .main{width:100%;margin-top:16px}
 @media (max-height:720px) and (orientation:portrait){
   #left,#right{max-width:calc(100vw - 16px)}
   #game,#left,#right{gap:5px}
-  #job{padding:4px 4px 4px 12px}#jobName{white-space:nowrap}#bar{margin-top:3px}
+  #job{padding:4px 4px 4px 12px}#jobName{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#bar{margin-top:3px}
   .order{height:72px}.order .face,.order .wants{height:44px}.order .wants span{width:42px;height:42px}
   .order .wants.two{flex-direction:row}.order .wants.two span{width:30px;height:30px}
 }
@@ -159,7 +166,7 @@ dialog .main{width:100%;margin-top:16px}
 .night .cell.gen{background:#536647}.night .cell.wanted::before{background:#6d8358}
 .night .cell.tangled{background:#4c573f}.night .cell.hidden{background-color:#3a4a30;background-blend-mode:multiply}
 .night .order.ready{background:#46593d}
-.night #jobBtn:disabled,.night #infoBtn,.night #bar{background:#4a4c3d;color:#e4dabd}
+.night #jobBtn:disabled,.night #infoBtn,.night #bar,.night #pips i:not(.on){background:#4a4c3d;color:#e4dabd}
 .night #againBtn{color:#f0a498}
 .night.seaside{--page:#1f2b33;--card:#2f3e47;--leaf:#3d7f90;--leafdark:#4a91a3;--cellA:#5f5a49;--cellB:#565142}
 .night.seaside #board{background:#2c4b57}
