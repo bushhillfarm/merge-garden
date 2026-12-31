@@ -129,7 +129,7 @@
       node.setAttribute('aria-label', set.label + '. Tap to see it larger.');
       node.innerHTML = `<svg viewBox="0 0 800 480" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><radialGradient id="lamp"><stop offset="0" stop-color="#ffe3a0"/><stop offset=".35" stop-color="#ffd88a" stop-opacity=".5"/><stop offset="1" stop-color="#ffd88a" stop-opacity="0"/></radialGradient></defs><g id="world">${set.under()}` +
         set.order.map(layer).join('') +
-        `</g><rect class="dusk" width="800" height="480" fill="#1c2858"/>${layer(set.top)}<g class="flies">${flies}</g></svg>`;
+        (set.over ? set.over() : '') + `</g><rect class="dusk" width="800" height="480" fill="#1c2858"/>${layer(set.top)}<g class="flies">${flies}</g></svg>`;
     },
     show(done, tasks) {
       tasks.forEach((t, i) => host.querySelector(`[data-k="${t.id}"]`).classList.toggle('done', i < done));

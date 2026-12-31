@@ -31,7 +31,16 @@
     forest: { name: 'Woodland animals', source: 'Bramble bush', from: 5,
       items: ['Caterpillar', 'Moth', 'Frog', 'Dormouse', 'Bat', 'Woodpecker', 'Fawn'] },
     camp: { name: 'Campfire treats', source: 'Picnic hamper', from: 8,
-      items: ['Marshmallows', 'Toasted marshmallow', 'Toffee apple', 'Hot chocolate', 'Jacket potato', 'Blackberry pie', 'Bubbling stew'] }
+      items: ['Marshmallows', 'Toasted marshmallow', 'Toffee apple', 'Hot chocolate', 'Jacket potato', 'Blackberry pie', 'Bubbling stew'] },
+
+    snow: { name: 'Snow and ice', source: 'Snowdrift', from: 0,
+      items: ['Snowflake', 'Snowballs', 'Icicles', 'Ice skates', 'Sledge', 'Snowman', 'Snow globe', 'Ice palace'] },
+    wool: { name: 'Woollens', source: 'Knitting basket', from: 2,
+      items: ['Ball of wool', 'Woolly socks', 'Mittens', 'Bobble hat', 'Stripy scarf', 'Cosy jumper', 'Patchwork quilt'] },
+    bake: { name: 'Winter treats', source: 'Little stove', from: 5,
+      items: ['Gingerbread', 'Mince pie', 'Candy canes', 'Hot apple punch', 'Roast chestnuts', 'Yule log', 'Gingerbread house'] },
+    toy: { name: 'Toys', source: 'Toy chest', from: 8,
+      items: ['Wooden blocks', 'Spinning top', 'Toy drum', 'Teddy bear', 'Rocking horse', 'Toy train', "Dolls' house"] }
   };
 
   // The jobs in each corner, in order. Each one changes the picture.
@@ -76,13 +85,29 @@
     { id: 'tent', name: 'Put up the tent', cost: 342, who: 'burdock', say: 'I was very careful with my prickles. There is only one hole, and it is good for looking at stars.' },
     { id: 'treehouse', name: 'Mend the treehouse', cost: 433, who: 'juniper', say: 'A proper roof, a round window and a view of everything. I may move in.' },
     { id: 'deer', name: 'Welcome the deer', cost: 536, who: 'tansy', say: 'Shh. Stand very still. They have come to see what you made.' },
-    { id: 'lights', name: 'Light the lanterns', cost: 660, who: 'clover', say: 'A garden, a seaside and now a wood full of stars. I am so glad you came to wake them up.' }
+    { id: 'lights', name: 'Light the lanterns', cost: 660, who: 'clover', say: 'A whole wood full of stars. Oh! Something cold just landed on my nose. Is that snow, over the hill?' }
+  ];
+
+  const VILLAGE_JOBS = [
+    { id: 'drifts', name: 'Clear the snowdrifts', cost: 10, who: 'holly', say: 'Hello! I am Holly. There is a whole village under here. I have been standing on somebody\'s roof.' },
+    { id: 'lane', name: 'Sweep the lane', cost: 23, who: 'barley', say: 'I do like a well-swept lane. Somebody left a knitting basket on the step. My ears are saved.' },
+    { id: 'lamps', name: 'Mend the street lamps', cost: 49, who: 'pip', say: 'Now I can see my paws. All four of them. I had been wondering.' },
+    { id: 'cottages', name: 'Paint the cottages', cost: 84, who: 'clover', say: 'Red, blue, yellow and green! They look good enough to eat.' },
+    { id: 'bakery', name: 'Open the bakery', cost: 123, who: 'pocket', say: 'Pocket the penguin, how do you do. I followed the smell. There is a little stove for us, too!' },
+    { id: 'pond', name: 'Clear the skating pond', cost: 175, who: 'pocket', say: 'Watch this! Nobody watch that last bit.' },
+    { id: 'snowman', name: 'Build a snowman', cost: 233, who: 'pip', say: 'I did the buttons. I also ate one of the buttons. It was a raisin.' },
+    { id: 'toyshop', name: 'Mend the toyshop', cost: 297, who: 'holly', say: 'The bell still rings! And there was a toy chest in the attic, waiting for somebody to play.' },
+    { id: 'market', name: 'Set up the market', cost: 388, who: 'barley', say: 'Hot chestnuts, warm mittens and nobody in a hurry. My kind of market.' },
+    { id: 'sleigh', name: 'Polish the sleigh', cost: 491, who: 'holly', say: 'Room for everyone. I will pull, if somebody else will do the singing.' },
+    { id: 'tree', name: 'Decorate the big tree', cost: 608, who: 'clover', say: 'Pip rode all the way up on Holly to put the star on. It is only a little bit crooked.' },
+    { id: 'lights', name: 'Light up the village', cost: 748, who: 'pocket', say: 'Ooh! Even the sky has come out to look. Happy winter, everyone.' }
   ];
 
   const PEOPLE = {
     clover: { name: 'Clover' }, barley: { name: 'Barley' }, russet: { name: 'Russet' },
     pip: { name: 'Pip' }, juniper: { name: 'Juniper' }, ottilie: { name: 'Ottilie' }, bosun: { name: 'Bosun' },
-    tansy: { name: 'Tansy' }, burdock: { name: 'Burdock' }
+    tansy: { name: 'Tansy' }, burdock: { name: 'Burdock' },
+    holly: { name: 'Holly' }, pocket: { name: 'Pocket' }
   };
 
   // Starting boards. .. = empty, ** = the first source, lower case = tangled and visible, upper case = hidden.
@@ -117,7 +142,17 @@
         'm2 m1 .. ** .. m1 m2',
         'M3 m2 .. .. .. m2 M3',
         'N4 M3 m2 m1 m2 M3 N4',
-        'N5 M4 N3 N2 N3 M4 N5'] }
+        'N5 M4 N3 N2 N3 M4 N5'] },
+    { id: 'village', name: 'Snowy village', chains: ['snow', 'wool', 'bake', 'toy'], tasks: VILLAGE_JOBS, bottles: true,
+      people: ['clover', 'barley', 'pip', 'holly', 'pocket'], letters: { s: 'snow', w: 'wool' }, start: [
+        'W5 S5 W4 S5 W4 S5 W5',
+        'S4 W3 S4 S3 S4 W3 S4',
+        'W3 S3 s2 S3 s2 S3 W3',
+        'S3 s2 s1 .. s1 s2 S3',
+        's2 s1 .. ** .. s1 s2',
+        'S3 .. .. .. .. .. S3',
+        'W4 s2 s1 s2 s1 s2 W4',
+        'W5 S4 W2 S3 W2 S4 W5'] }
   ];
   const cornerOf = s => CORNERS[s.corner || 0]; // gardens saved before the seaside existed have no `corner`
   const tasks = s => cornerOf(s).tasks;
@@ -185,7 +220,7 @@
     return { type: 'none', tangled: true };
   }
 
-  // In some corners a little gift (a bottle by the sea, a jar of fireflies in the wood) turns up now and then, one at a time and only where there is plenty of room.
+  // In some corners a little gift (a bottle by the sea, a jar of fireflies in the wood, a parcel in the snow) turns up now and then, one at a time and only where there is plenty of room.
   function washUp(s) {
     if (!cornerOf(s).bottles) return -1;
     s.tide = (s.tide || 0) + 1;

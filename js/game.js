@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   const G = window.Garden, Art = window.Art, $ = id => document.getElementById(id);
-  const SAVES = ['merge-garden-1', 'merge-garden-2', 'merge-garden-3'], PREFS = 'merge-garden-prefs';
+  const SAVES = ['merge-garden-1', 'merge-garden-2', 'merge-garden-3', 'merge-garden-4'], PREFS = 'merge-garden-prefs';
   const read = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
   const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* private window: play on */ } };
 
@@ -18,25 +18,33 @@
   let selected = -1, undo = null, drag = null, idle = 0, admired = false, lastOrders = [];
   const cells = [];
 
-  const WORDS = [
-    { place: 'garden', hidden: 'Overgrown', start: 'Tap the seed bag to get some seeds.', friends: 'Clover, Barley',
-      hello: ['Hello! I am Clover.', 'This garden has been asleep for years. Shall we wake it up, one little corner at a time?'] },
-    { place: 'seaside', hidden: 'Under the sand', start: 'Tap the bucket and spade to go beachcombing.', friends: 'Clover, Barley',
-      hello: ['The sea!', 'I knew I could smell it. Nobody has looked after this beach for years. Shall we?'],
-      gift: 'Message in a bottle', open: 'A message in a bottle! Tap it to open it.', arrives: 'Something has washed up: a message in a bottle! Tap it.' },
-    { place: 'woodland', hidden: 'Under the leaves', start: 'Tap the mossy log to see what is growing.', friends: 'Clover, Russet',
-      hello: ['Into the woods!', 'It is very quiet in here, and very tangled. But look at the light. Shall we see what is under all these leaves?'],
-      gift: 'Jar of fireflies', open: 'A jar of fireflies! Tap it to let them go.', arrives: 'Something is twinkling: a jar of fireflies! Tap it.' }];
-  const giftPicture = () => corner === 2 ? Art.jar : Art.bottle;
   const SEA_NOTES = ['Wish you were here.', 'The tide always turns.', 'Take the long way home.', 'Finders keepers!', 'Paddle first, tidy later.', 'Save me an ice cream.',
     'Look up. Nice clouds.', 'With love from the waves.', 'Dance like a crab.', 'You are doing nicely.', 'Shells are sea postcards.', 'Rest is allowed.',
     'I saw a whale. Probably.', 'Best served with chips.', 'Listen for the bell buoy.', 'Hello from over there!'];
   const WOOD_NOTES = ['Off they go, like tiny stars.', 'One of them winked at you.', 'They know the way home.', 'Follow the little lights.', 'They wrote your name, nearly.', 'Shh. They are dancing.',
     'The dark is only a blanket.', 'One stayed to say thank you.', 'They will light the path for you.', 'A very small firework display.', 'Slow is a good speed.', 'They like it here.'];
+  const SNOW_NOTES = ['To you, from the snow.', 'Wrapped by very cold paws.', 'No peeking. Oh, too late.', 'The bow took three goes.', 'Something warm for later.', 'Do not eat the ribbon.',
+    'Hello from the hilltop!', 'Keep your ears cosy.', 'It snowed just for you.', 'Shake it. No, gently.', 'Made with mittens on.', 'There is always room for pudding.'];
+  const WORDS = [
+    { place: 'garden', hidden: 'Overgrown', start: 'Tap the seed bag to get some seeds.', friends: 'Clover, Barley',
+      hello: ['Hello! I am Clover.', 'This garden has been asleep for years. Shall we wake it up, one little corner at a time?'] },
+    { place: 'seaside', hidden: 'Under the sand', start: 'Tap the bucket and spade to go beachcombing.', friends: 'Clover, Barley',
+      hello: ['The sea!', 'I knew I could smell it. Nobody has looked after this beach for years. Shall we?'],
+      gift: 'Message in a bottle', open: 'A message in a bottle! Tap it to open it.', arrives: 'Something has washed up: a message in a bottle! Tap it.',
+      picture: () => Art.bottle, notes: SEA_NOTES, says: (note, what) => `\u201c${note}\u201d Inside: ${what}.` },
+    { place: 'woodland', hidden: 'Under the leaves', start: 'Tap the mossy log to see what is growing.', friends: 'Clover, Russet',
+      hello: ['Into the woods!', 'It is very quiet in here, and very tangled. But look at the light. Shall we see what is under all these leaves?'],
+      gift: 'Jar of fireflies', open: 'A jar of fireflies! Tap it to let them go.', arrives: 'Something is twinkling: a jar of fireflies! Tap it.',
+      picture: () => Art.jar, notes: WOOD_NOTES, says: (note, what) => `${note} Left behind: ${what}.` },
+    { place: 'village', hidden: 'Under the snow', stuck: 'frozen in', start: 'Tap the snowdrift to dig in the snow.', friends: 'Clover, Holly',
+      hello: ['It is snowing!', 'I have never seen so much of it. Look, there is a chimney! There must be a whole village under there. Shall we dig it out?'],
+      gift: 'Little parcel', open: 'A little parcel! Tap it to unwrap it.', arrives: 'Someone has left you a little parcel! Tap it.',
+      picture: () => Art.parcel, notes: SNOW_NOTES, says: (note, what) => `\u201c${note}\u201d Inside: ${what}.` }];
+  const stuck = () => WORDS[corner].stuck || 'tangled';
 
   /* ---------- drawing ---------- */
   const name = c => c.bottle ? WORDS[corner].gift : c.gen ? G.CHAINS[c.gen].source : G.CHAINS[c.c].items[c.l - 1];
-  const picture = c => c.bottle ? giftPicture() : c.gen ? Art.source(c.gen) : Art.item(c.c, c.l);
+  const picture = c => c.bottle ? WORDS[corner].picture() : c.gen ? Art.source(c.gen) : Art.item(c.c, c.l);
 
   function drawBoard(fx) {
     const wanted = new Set();
@@ -46,7 +54,7 @@
       if (b.dataset.key !== key) {
         b.dataset.key = key;
         b.innerHTML = c && c.s !== G.HIDDEN ? `<span class="pic">${picture(c)}</span>` : '';
-        b.setAttribute('aria-label', !c ? 'Empty' : c.s === G.HIDDEN ? WORDS[corner].hidden : name(c) + (c.s ? ', tangled' : ''));
+        b.setAttribute('aria-label', !c ? 'Empty' : c.s === G.HIDDEN ? WORDS[corner].hidden : name(c) + (c.s ? ', ' + stuck() : ''));
       }
       b.className = 'cell' + ((i % 7 + (i / 7 | 0)) % 2 ? ' odd' : '') + (!c ? '' : c.gen ? ' gen' : c.bottle ? ' item bottle' : c.s === G.HIDDEN ? ' hidden' : c.s ? ' tangled' : ' item') +
         (i === selected ? ' sel' : '') + (wanted.has(i) ? ' wanted' : '');
@@ -107,7 +115,7 @@
     if (!c) return guide();
     if (c.s === G.HIDDEN) return tell(WORDS[corner].hidden + '. Merge something next to it to see what is here.');
     if (c.s) {
-      return tell(`${name(c)}, tangled up. Drag a matching one here to free it.`, picture(c));
+      return tell(`${name(c)}, ${stuck()}${stuck() === 'tangled' ? ' up' : ''}. Drag a matching one here to free it.`, picture(c));
     }
     if (c.bottle) return tell(WORDS[corner].open, picture(c));
     if (c.gen) return tell(`${name(c)}. Tap it as often as you like.`, picture(c));
@@ -187,7 +195,7 @@
     });
     describe(b);
     if (r.type === 'merge' && r.isNew && r.l > 2) $('infoText').textContent = `New in your garden book: ${name(s.cells[b])}!`;
-    if (r.bottle >= 0) tell(WORDS[corner].arrives, giftPicture());
+    if (r.bottle >= 0) tell(WORDS[corner].arrives, WORDS[corner].picture());
     else if (s.merges < 2 || (!s.served && r.type === 'merge')) guide();
     return true;
   }
@@ -208,8 +216,8 @@
     selected = -1; undo = null;
     draw(() => animate(i, 'pop'));
     sparks(middle(i), 10); Sound.play('serve');
-    const notes = corner === 2 ? WOOD_NOTES : SEA_NOTES, note = notes[r.note % notes.length];
-    tell(`${corner === 2 ? note : `\u201c${note}\u201d`} ${corner === 2 ? 'Left behind' : 'Inside'}: ${name(s.cells[i]).toLowerCase()}.`, picture(s.cells[i]));
+    const { notes, says } = WORDS[corner];
+    tell(says(notes[r.note % notes.length], name(s.cells[i]).toLowerCase()), picture(s.cells[i]));
   }
 
   function compost(i) {
@@ -354,8 +362,7 @@
   }
   function applyPrefs() {
     document.body.classList.toggle('night', prefs.night);
-    document.body.classList.toggle('seaside', corner === 1);
-    document.body.classList.toggle('woodland', corner === 2);
+    G.CORNERS.slice(1).forEach((c, k) => document.body.classList.toggle(c.id, corner === k + 1));
     document.querySelector('meta[name=theme-color]').content = prefs.night ? '#232b25' : '#e6efd8';
     Sound.set(prefs.sound);
     $('soundBox').checked = prefs.sound; $('nightBox').checked = prefs.night;
